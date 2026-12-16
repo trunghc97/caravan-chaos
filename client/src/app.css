@@ -1,0 +1,84 @@
+:root {
+  --night: #2a1b11;
+  --night-deep: #1a100a;
+  --wood: #6a4527;
+  --gold: #efb443;
+  --cream: #f8e9c8;
+  --paper: #f3e4c3;
+  --ink: #2d1d11;
+  --muted: #6d573f;
+  --spice: #a83a24;
+  --oasis: #4c7040;
+  --mirage: #9a3a26;
+  /* Capacitor đặt --safe-area-inset-* trên Android; iOS và web dùng env(). */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  font-family: 'Baloo 2 Variable', system-ui, sans-serif;
+  line-height: 1.35;
+  color: var(--cream);
+  background: var(--night);
+  -webkit-text-size-adjust: 100%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Game chỉ có bố cục dọc: cửa sổ rộng (máy tính) thì nằm trong một khung dọc ở giữa. */
+#app { position: relative; width: min(100%, 75dvh); margin: 0 auto; container-type: inline-size; }
+.turn-phone { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #app { width: 100%; }
+  #app > :not(.turn-phone), dialog { display: none !important; }
+  .turn-phone { display: grid; place-content: center; justify-items: center; gap: 12px; height: 100dvh; font-size: 20px; font-weight: 700; }
+}
+
+.button {
+  min-height: 48px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 17px;
+  background: var(--wood);
+  color: var(--cream);
+}
+.button.primary { background: var(--gold); color: var(--night-deep); }
+.button.quiet { background: rgb(248 233 200 / 12%); }
+.button:disabled { opacity: 0.45; }
+.button:active:not(:disabled) { transform: translateY(1px); }
+
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid rgb(248 233 200 / 30%);
+  border-radius: 12px;
+  background: var(--night-deep);
+  /* Dưới 16px thì iOS tự phóng to trang khi gõ. */
+  font-size: 17px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.segmented { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--night-deep); }
+.segmented button { flex: 1; min-height: 40px; padding: 4px 10px; border-radius: 10px; font-weight: 700; }
+.segmented button[aria-pressed='true'] { background: var(--gold); color: var(--night-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@caravan/protocol",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Schema Zod của thông điệp client/server và số RELEASE.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && vitest run"
+  },
+  "dependencies": {
+    "@caravan/rules-engine": "workspace:*",
+    "zod": "^4.0.0"
+  }
+}

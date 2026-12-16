@@ -1,0 +1,24 @@
+{
+  "name": "@caravan/bots",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bot ba mức: easy, normal, hard.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && vitest run"
+  },
+  "dependencies": {
+    "@caravan/rules-engine": "workspace:*"
+  }
+}

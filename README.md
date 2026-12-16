@@ -1,106 +1,62 @@
 # Caravan Chaos
 
-Monorepo for a mobile race-betting game set on a fantasy desert trade route.
+![Năm đoàn buôn trên thương lộ sa mạc](marketing/mvp1/caravan-chaos-background-1920x1080.png)
 
-## Structure
+**Đua lữ hành. Đặt cược. Lật kèo phiên chợ.**
 
-- `mobile/` - Flutter app and plain Dart game rules for MVP1 local solo.
-- `backend/` - Go API and realtime service scaffold.
-- `db/` - PostgreSQL migrations and schema notes.
-- `docs/` - architecture notes, including `docs/BACKEND_PLAN.md` and `docs/MVP1.md`.
-- `prototype-web/` - legacy HTML prototype kept for reference.
+Năm đoàn buôn lao qua sa mạc và không đoàn nào là của bạn. Bạn chỉ có 24 dinar, vài bản hợp đồng và con mắt nhìn kèo.
+Đoàn tới sau chen lên đầu hàng rồi được xe phía sau đẩy đi miễn phí, nên kẻ đang bét bảng có thể dẫn đầu chỉ sau một
+lượt.
 
-## Prerequisites
+- 2–4 người, mỗi ván vài phút.
+- Chơi một mình với bot ba mức dễ, vừa, khó. Không cần mạng, thoát ra vẫn giữ ván đang chơi.
+- Chơi với bạn bè bằng mã phòng 5 ký tự. Thiếu người thì bot ngồi vào ghế trống.
+- iOS, Android và trình duyệt. Tiếng Việt và tiếng Anh. Không cần tài khoản.
 
-- Flutter 3.13+ with Dart 3.1+.
-- Go 1.22+.
-- Docker Desktop or compatible `docker compose` for local Postgres and Redis.
+## Luật trong một phút
 
-## Quick Start
+Mỗi lượt bạn làm **một** việc:
 
-From the repo root:
+| Hành động | Giá | Kết quả |
+| --- | --- | --- |
+| **Thúc xe** | miễn phí | Chọn một đoàn chưa đi hôm nay; xúc xắc cho nó chạy 1–3 ô, đẩy theo mọi đoàn đứng trước nó trong ô. |
+| **Hợp đồng chặng** | 2 dinar | Đoán đoàn dẫn đầu khi hết ngày. Nhất trả 8, nhì trả 4. |
+| **Hợp đồng chung cuộc** | 1 dinar | Đoán thứ hạng khi cuộc đua kết thúc. Nhất trả 14, nhì 7, ba 3. |
+| **Đặt dấu đường** | miễn phí, 1 lần mỗi ngày | Ốc đảo đẩy đoàn dừng ở đó thêm 1 ô; ảo ảnh kéo lùi 1 ô. |
 
-```sh
-docker compose up -d postgres redis
-```
+Khi cả năm đoàn đã đi thì hết ngày: trả hợp đồng chặng, xóa dấu đường, sang ngày mới với một sự kiện sa mạc. Có đoàn
+tới ô 15 là ván dừng ngay; ai nhiều dinar nhất thắng.
 
-Start the backend:
+Luật đầy đủ: [docs/RULES.md](docs/RULES.md). Giới thiệu và ý đồ thiết kế: [docs/GDD.md](docs/GDD.md).
 
-```sh
-cd backend
-go run ./cmd/server
-```
+## Chạy thử
 
-In another terminal, start the Flutter app:
-
-```sh
-cd mobile
-flutter pub get
-flutter run
-```
-
-The backend listens on `http://localhost:8080` by default. Check it with:
+Cần Node.js ≥ 22.13 và pnpm 12 (chưa có thì thay `pnpm` bằng `npx pnpm@12`).
 
 ```sh
-curl http://localhost:8080/healthz
+pnpm install
+pnpm build
+pnpm --filter @caravan/worker dev
 ```
 
-## Run Mobile Only
+Mở http://localhost:8788. Lệnh này chạy cả game lẫn server phòng online ngay trên máy, không cần tài khoản Cloudflare.
 
-MVP1 is playable offline as a Flutter-only solo prototype.
+## Cấu trúc
 
-```sh
-cd mobile
-flutter pub get
-flutter run
-```
+| Thư mục | Nội dung |
+| --- | --- |
+| `rules-engine/` | Luật: thuần, tất định. Mọi con số ở `src/data.ts`. |
+| `bots/` | Bot ba mức, dùng chung cho ván một mình và phòng online. |
+| `protocol/` | Thông điệp giữa client và server, số phát hành. |
+| `simulator/` | Cho bot đấu hàng nghìn ván để kiểm luật và cân bằng. |
+| `worker/` | Server trên Cloudflare Workers; mỗi phòng một Durable Object. |
+| `client/` | Giao diện Svelte, bản web/PWA, app iOS và Android (Capacitor). |
+| `marketing/` | Ảnh và lời giới thiệu cho store. |
+| `docs/` | Luật, thiết kế, kiến trúc, cân bằng, ADR. |
 
-Run mobile checks:
+## Phát triển và phát hành
 
-```sh
-cd mobile
-flutter analyze
-flutter test
-```
-
-## Run Backend Only
-
-```sh
-cd backend
-go run ./cmd/server
-```
-
-Environment variables:
-
-- `HTTP_ADDR`, default `:8080`.
-- `DATABASE_URL`, default `postgres://caravan:caravan@localhost:5432/caravan_chaos?sslmode=disable`.
-- `REDIS_ADDR`, default `localhost:6379`.
-
-Run backend tests:
-
-```sh
-cd backend
-GOMAXPROCS=1 go test -p 1 ./...
-```
-
-## Database
-
-Local services are defined in `docker-compose.yml`.
-
-```sh
-docker compose up -d postgres redis
-docker compose down
-```
-
-Initial schema is loaded from `db/migrations/000001_core_schema.sql` when the Postgres volume is first created. To reset local database state:
-
-```sh
-docker compose down -v
-docker compose up -d postgres redis
-```
-
-## Current MVP
-
-MVP1 is local solo. See `docs/MVP1.md`.
-
-Backend direction and future realtime architecture are documented in `docs/BACKEND_PLAN.md`.
+- Quy tắc làm việc cho người và agent: [AGENTS.md](AGENTS.md). Trước mỗi commit: `pnpm check`.
+- Build app iOS/Android: [client/README.md](client/README.md).
+- Phát hành lên Cloudflare: [worker/README.md](worker/README.md).
+- Kiến trúc: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

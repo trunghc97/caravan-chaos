@@ -1,0 +1,35 @@
+# Server online của Caravan Chaos. Không đổi `name` sau khi phát hành: tên là địa chỉ mà app đã cài gọi tới
+# (client/.env.native).
+name = "caravan-chaos"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+# Bản web của client (chạy `pnpm build` ở gốc trước). Cloudflare tự trả file tĩnh; chỉ /api/* chạy Worker.
+[assets]
+directory = "../client/dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+# Nhân mọi thời gian chờ trong phòng (lượt, bot); test đặt nhỏ để chạy nhanh.
+TIME_SCALE = "1"
+
+# Mỗi phòng một Durable Object.
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "RoomDO"
+
+# SQLite storage: bắt buộc với gói Free.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO"]
+
+# Chặn tạo phòng hàng loạt và dò mã phòng, theo địa chỉ IP.
+[[ratelimits]]
+name = "ENTER_LIMIT"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+[observability]
+enabled = true

@@ -1,0 +1,12 @@
+packages:
+  - rules-engine
+  - bots
+  - protocol
+  - simulator
+  - worker
+  - client
+
+# Script cài đặt được phép chạy (pnpm chặn mặc định): esbuild và workerd là runtime của wrangler (worker/).
+allowBuilds:
+  esbuild: true
+  workerd: true

@@ -1,32 +1,29 @@
 {
   "market": "MVP1",
-  "status": "ready_for_upload",
+  "status": "draft",
   "appName": "Caravan Chaos",
-  "version": "1.0.0+1",
+  "version": "1.0.0",
   "assets": {
     "icon": "caravan-chaos-icon-1024.png",
     "background": "caravan-chaos-background-1920x1080.png",
     "posterAd": "caravan-chaos-poster-ad-1080x1920.png",
-    "posterArtClean": "caravan-chaos-poster-art-1080x1920.png",
-    "sources": [
-      "source/generated-icon-source.png",
-      "source/generated-background-source.png",
-      "source/generated-poster-source.png"
-    ]
+    "posterArtClean": "caravan-chaos-poster-art-1080x1920.png"
   },
   "listing": {
     "vi": {
       "title": "Caravan Chaos",
       "tagline": "Đua lữ hành. Đặt cược. Lật kèo phiên chợ.",
-      "shortDescription": "Game đua lữ hành fantasy nơi mỗi lá gió, hợp đồng và dấu mốc đều có thể xoay chiều phiên chợ.",
-      "releaseNote": "MVP1 tập trung vào vòng chơi solo local: 5 đoàn lữ hành, bài gió, biến cố, dấu đường, hợp đồng chặng và hợp đồng chung cuộc."
+      "shortDescription": "Cược đua đoàn buôn trên sa mạc. Chơi một mình với bot hoặc lập phòng với bạn bè.",
+      "releaseNote": "Bot ba mức, phòng online cho 2–4 người, giao diện mới cho điện thoại.",
+      "fullDescription": "Năm đoàn buôn lao qua sa mạc và không đoàn nào là của bạn. Bạn chỉ có 24 dinar, vài bản hợp đồng và con mắt nhìn kèo.\n\nĐoàn tới sau chen lên đầu hàng rồi được xe phía sau đẩy đi miễn phí. Kẻ đang bét bảng có thể dẫn đầu chỉ sau một lượt.\n\nMỗi lượt làm một việc:\n• Thúc xe cho một đoàn chạy 1–3 ô\n• Ký hợp đồng chặng: hôm nay đoàn nào dẫn đầu?\n• Ký hợp đồng chung cuộc: ai về nhất, nhì, ba?\n• Đặt ốc đảo để đẩy, ảo ảnh để kéo lùi\n\nCó đoàn tới đích là ván dừng ngay. Ai nhiều dinar nhất thắng.\n\n• Chơi với bot dễ, vừa hoặc khó, không cần mạng\n• Chơi với bạn bè 2–4 người bằng mã phòng, bot lấp ghế trống\n• Học luật trong một phút, mỗi ván vài phút\n• Không cần tài khoản, không quảng cáo, không tiền thật"
     },
     "en": {
       "title": "Caravan Chaos",
       "tagline": "Race caravans, sign risky contracts, and swing the market.",
-      "shortDescription": "A fantasy desert race-betting game where wind seals, route marks, and contracts turn every market day into a gamble.",
-      "releaseNote": "MVP1 focuses on the local solo loop: 5 caravans, wind draws, event cards, route marks, leg contracts, and final contracts."
+      "shortDescription": "Bet on desert caravans. Play solo against bots or open a room with friends.",
+      "releaseNote": "Bots at three levels, online rooms for 2–4 players, a new interface for phones.",
+      "fullDescription": "Five caravans race across the desert and none of them is yours. All you have is 24 dinars, a few contracts and an eye for the odds.\n\nA caravan that arrives later cuts to the front of the line and gets pushed along for free. Last place can take the lead on a single turn.\n\nDo one thing each turn:\n• Drive a caravan 1–3 spaces ahead\n• Sign a leg contract: who leads when the day ends?\n• Sign a final contract: who finishes first, second, third?\n• Place an oasis to push caravans on, or a mirage to pull them back\n\nThe race stops the moment a caravan reaches the finish. The richest player wins.\n\n• Play easy, normal or hard bots, no connection needed\n• Play with friends (2–4 players) using a room code; bots fill empty seats\n• Learn it in a minute, finish a game in a few\n• No account, no ads, no real money"
     }
   },
-  "uploadNotes": "No active marketplace connector was available in this Codex session, so this folder is staged as the MVP1 market-ready pack."
+  "uploadNotes": "Chưa tải lên store. Còn thiếu ảnh chụp màn hình và trang chính sách quyền riêng tư."
 }

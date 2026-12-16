@@ -1,0 +1,25 @@
+{
+  "name": "@caravan/simulator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cho bot đấu nhau nhiều ván, kiểm bất biến, đo cân bằng.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && vitest run"
+  },
+  "dependencies": {
+    "@caravan/bots": "workspace:*",
+    "@caravan/rules-engine": "workspace:*"
+  }
+}
