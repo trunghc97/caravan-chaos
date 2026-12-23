@@ -1,14 +1,14 @@
 import { CARAVANS, RULES, type CaravanId, type MarkType, type RouteMark, type Spaces } from '@caravan/rules-engine';
 import {
-  BoxGeometry, CatmullRomCurve3, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial, type Object3D,
+  BoxGeometry, CatmullRomCurve3, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial, type Object3D,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, type Material, type Texture,
 } from 'three';
 import { distanceToRoad, layout, parking, ROW_LENGTHS, sequence, type Point } from './layout.js';
 import {
-  createCamel, createGate, createGrass, createHouse, createMark, createPalm, createPond, createPots, createRocks, createStall, createTent,
+  createCamel, createDie, createGate, createGrass, createHouse, createMark, createPalm, createPond, createPots, createRocks, createStall, createTent,
   createWagon, WHEEL_RADIUS, type Wagon,
 } from './models.js';
-import { dustTexture, outlineTexture, rankTexture, roadTexture, sandTexture, tileTexture } from './textures.js';
+import { dustTexture, outlineTexture, pointerTexture, rankTexture, roadTexture, sandTexture, tileTexture } from './textures.js';
 
 /** Góc nghiêng cố định so với phương thẳng đứng; tiêu cự dài nên gần như chiếu song song. */
 const TILT = 0.76;
@@ -22,6 +22,11 @@ const GAP = 0.15;
 const NUDGE = 0.07;
 /** Dạt sang bên bao xa khi vượt hàng xe khác. */
 const OVERTAKE = 0.72;
+/** Cỡ xúc xắc, và số giây nó lăn; khớp nhịp `Stage.showWind`. */
+const DIE_SIZE = 0.34;
+const DIE_ROLL = 0.65;
+/** Số giây một cú nhún khi xe được chọn hoặc vừa tới nơi. */
+const HOP = 0.32;
 
 export interface BoardState {
   readonly spaces: Spaces;
@@ -30,9 +35,16 @@ export interface BoardState {
   readonly space: number | null;
   /** Các ô tô nét phấn. */
   readonly hints: readonly number[];
+  /** Dấu đang cân nhắc, chưa đặt: hiện mờ. */
+  readonly ghost: { readonly space: number; readonly type: MarkType } | null;
+  /** Xúc xắc đang tung trên xe `caravan`. */
+  readonly die: { readonly caravan: CaravanId; readonly value: number; readonly rolling: boolean } | null;
   /** Hiện số thứ hạng trên xe. */
   readonly ranks: boolean;
 }
+
+/** Bàn đấu nhìn từ trên xuống; trang chủ nhìn ngang tầm xe, thấy chân trời. */
+export type Shot = 'board' | 'hero';
 
 /** Vùng màn hình (CSS px) phải chứa trọn đường đua. */
 export interface Frame { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
@@ -57,6 +69,8 @@ interface Token {
   wait: number;
   /** Các ô có xe đậu phải vượt qua trên đường tới đó. */
   passing: readonly number[];
+  /** Số giây còn lại của cú nhún. */
+  hop: number;
 }
 interface Puff { sprite: Sprite; age: number; life: number; drift: number }
 
@@ -80,6 +94,10 @@ export class BoardScene {
   private marks = new Map<string, { group: Group; grow: number }>();
   private outlines: Mesh[] = [];
   private ring: Mesh;
+  private readonly pointer = new Sprite(new SpriteMaterial({ map: pointerTexture(), depthTest: false, transparent: true }));
+  private readonly die = createDie();
+  private dieAge = 0;
+  private busy = false;
   private state: BoardState | null = null;
 
   private handle = 0;
@@ -89,12 +107,12 @@ export class BoardScene {
   private dirty = true;
   private onlayout: () => void = () => {};
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, private readonly shot: Shot = 'board') {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
-    this.scene.add(new HemisphereLight('#fff1d8', '#a87c4c', 1.55), this.sun, this.sun.target, this.world);
+    this.scene.add(new HemisphereLight('#f3f1ea', '#b5835a', 1.6), this.sun, this.sun.target, this.world);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(4096, 4096);
     this.sun.shadow.bias = -0.0006;
@@ -108,11 +126,14 @@ export class BoardScene {
       badge.renderOrder = 5;
       badge.visible = false;
       this.scene.add(wagon.root, badge);
-      return [caravan, { wagon, badge, along: 0, x: 0, z: 0, yaw: 0, scale: 1, space: 0, order: 0, count: 1, wait: 0, passing: [] }];
+      return [caravan, { wagon, badge, along: 0, x: 0, z: 0, yaw: 0, scale: 1, space: 0, order: 0, count: 1, wait: 0, passing: [], hop: 0 }];
     })) as unknown as Record<CaravanId, Token>;
 
     this.ring = this.outline(false);
-    this.scene.add(this.ring);
+    this.pointer.scale.setScalar(0.34);
+    this.pointer.renderOrder = 6;
+    this.pointer.visible = this.die.root.visible = false;
+    this.scene.add(this.ring, this.pointer, this.die.root);
     const dust = dustTexture();
     for (let index = 0; index < 20; index++) {
       const sprite = new Sprite(new SpriteMaterial({ map: dust, transparent: true, depthWrite: false, opacity: 0 }));
@@ -172,13 +193,14 @@ export class BoardScene {
     if (screen !== this.screen) {
       this.screen = screen;
       let best = { rowLength: 0, distance: Infinity };
-      for (const rowLength of ROW_LENGTHS) {
+      for (const rowLength of this.shot === 'hero' ? [3] : ROW_LENGTHS) {
         const distance = this.fit(layout(rowLength), width, height, frame, false);
         if (distance < best.distance) best = { rowLength, distance };
       }
       if (best.rowLength !== this.rowLength) this.build(best.rowLength);
     }
-    this.fit(this.cells, width, height, frame, true);
+    if (this.shot === 'hero') this.aim();
+    else this.fit(this.cells, width, height, frame, true);
     this.dirty = true;
     this.renderer.shadowMap.needsUpdate = true;
     this.onlayout();
@@ -186,6 +208,7 @@ export class BoardScene {
 
   update(state: BoardState): void {
     const first = this.state === null;
+    const previous = this.state;
     this.state = state;
     state.spaces.forEach((queue, space) => {
       const movers = queue.filter((caravan) => this.tokens[caravan].space !== space);
@@ -221,9 +244,35 @@ export class BoardScene {
         }
       }
     }
+    // Vừa chọn: cả nhóm sẽ đi cùng nhún một cái, từ xe được thúc lên đầu hàng.
+    if (!this.calm && previous !== null && state.caravan !== null && state.caravan !== previous.caravan) {
+      const chosen = this.tokens[state.caravan];
+      for (const token of Object.values(this.tokens)) if (token.space === chosen.space && token.order >= chosen.order) token.hop = HOP + (token.order - chosen.order) * 0.07;
+    }
+    if (state.die !== null) {
+      if (previous?.die?.caravan !== state.die.caravan || (state.die.rolling && !previous.die.rolling)) this.dieAge = 0;
+      this.die.show(state.die.value);
+    }
     this.syncMarks(first);
     this.syncOutlines();
     this.dirty = true;
+    this.busy = true;
+  }
+
+  /** Khung chạm của một xe khi đã đậu yên. */
+  wagonSpot(caravan: CaravanId): Spot {
+    const token = this.tokens[caravan];
+    const cell = this.cells[token.space]!;
+    const { scale, slots, heading } = parking(this.cells, token.space, token.count);
+    const slot = slots[token.count - 1 - token.order]!;
+    const size = this.renderer.getSize(this.size);
+    const at = (dx: number, y: number) => {
+      const point = new Vector3(cell.x + heading.x * slot.ahead - heading.z * slot.side + dx, TILE_TOP + y, cell.z + heading.z * slot.ahead + heading.x * slot.side - 0.07).project(this.camera);
+      return { x: (point.x + 1) / 2 * size.x, y: (1 - point.y) / 2 * size.y };
+    };
+    const middle = at(0, 0.27 * scale);
+    const reach = (at(0.42 * scale, 0).x - at(-0.42 * scale, 0).x) / 2;
+    return { x: middle.x - reach, y: middle.y - reach, width: reach * 2, height: reach * 2 };
   }
 
   /** Khung trên màn hình của mặt ô. */
@@ -246,6 +295,19 @@ export class BoardScene {
     this.renderer.forceContextLoss();
   }
 
+  /** Góc trang chủ: đứng sau cổng chợ nhìn dọc thương lộ về phía thành. */
+  private aim(): void {
+    const { camera } = this;
+    const start = this.cells[0]!;
+    camera.fov = 36;
+    camera.clearViewOffset();
+    camera.position.set(0.55, 3.5, start.z + 6.6);
+    camera.lookAt(0, 0.35, start.z - 3.2);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    this.scene.fog = new Fog('#f3cf98', 13, 34);
+  }
+
   /** Lùi camera vừa đủ để đường đua nằm gọn trong `frame`; trả khoảng cách. */
   private fit(cells: readonly Point[], width: number, height: number, frame: Frame, apply: boolean): number {
     const { camera } = this;
@@ -253,6 +315,8 @@ export class BoardScene {
     // Chừa chỗ cho cổng thành ở đích.
     const end = cells[RULES.finish]!;
     points.push(new Vector3(end.x, 1.3, end.z - 0.45));
+    // Đầu ván năm xe nối đuôi, dài hơn ô xuất phát.
+    points.push(new Vector3(cells[0]!.x - 0.78, 0.4, cells[0]!.z));
     camera.clearViewOffset();
     let distance = 30;
     let box = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -433,16 +497,19 @@ export class BoardScene {
   }
 
   private syncMarks(instant: boolean): void {
-    const wanted = new Map(this.state!.marks.map((mark) => [`${mark.space}:${mark.type}`, mark]));
+    const wanted = new Map<string, { space: number; type: MarkType }>(this.state!.marks.map((mark) => [`${mark.space}:${mark.type}`, mark]));
+    const { ghost } = this.state!;
+    if (ghost !== null) wanted.set(`ghost:${ghost.space}:${ghost.type}`, ghost);
     for (const [key, { group }] of this.marks) {
       if (wanted.has(key)) continue;
       this.world.remove(group);
       group.traverse(release);
       this.marks.delete(key);
     }
-    for (const [key, { space, type }] of wanted as Map<string, { space: number; type: MarkType }>) {
+    for (const [key, { space, type }] of wanted) {
       if (this.marks.has(key) || this.cells.length === 0) continue;
       const group = createMark(type);
+      if (key.startsWith('ghost')) group.traverse(fade);
       const cell = this.cells[space]!;
       group.position.set(cell.x, TILE_TOP, cell.z);
       this.world.add(group);
@@ -476,6 +543,9 @@ export class BoardScene {
     this.last = now;
     if (this.cells.length === 0 || this.state === null) return;
     const moving = this.move(step);
+    // Vừa đứng yên: chỗ chạm của các xe đã đổi.
+    if (this.busy && !moving) this.onlayout();
+    this.busy = moving;
     // Lúc yên chỉ có cờ bay, vẽ thưa để đỡ tốn pin.
     const breeze = !this.calm && now - this.ambient > 60;
     if (!moving && !this.dirty && !breeze) return;
@@ -544,9 +614,12 @@ export class BoardScene {
       const { root, axles } = token.wagon;
       const rattle = rolled === 0 ? 0 : Math.abs(Math.sin(token.along * 24)) * 0.008;
       const off = Math.max(0, Math.min(1, (Math.abs(aside) - 0.45) / 0.2));
-      root.position.set(point.x + token.x, TILE_TOP * (1 - off) + rattle, point.z + token.z);
+      if (rolled !== 0 && token.along === token.space && !this.calm) token.hop = HOP;
+      token.hop = Math.max(0, token.hop - step);
+      const bounce = token.hop > 0 && token.hop < HOP ? Math.sin((token.hop / HOP) * Math.PI) : 0;
+      root.position.set(point.x + token.x, TILE_TOP * (1 - off) + rattle + bounce * 0.13, point.z + token.z);
       root.rotation.y = token.yaw;
-      root.scale.setScalar(token.scale);
+      root.scale.set(token.scale * (1 - bounce * 0.05), token.scale * (1 + bounce * 0.08), token.scale * (1 - bounce * 0.05));
       // Góc trên bên trái mui, để không che màu và dấu hiệu.
       token.badge.scale.setScalar(0.15 + token.scale * 0.13);
       token.badge.position.set(root.position.x - token.scale * 0.3, root.position.y + token.scale * 0.55 + 0.02, root.position.z);
@@ -555,8 +628,11 @@ export class BoardScene {
         for (const axle of axles) axle.rotation.z -= rolled / (WHEEL_RADIUS * token.scale);
         if (left > 0.5 && Math.random() < 0.25) this.puff(root.position);
       }
-      if (rolled !== 0 || token.wait > 0 || !settled) moving = true;
+      if (rolled !== 0 || token.wait > 0 || token.hop > 0 || !settled) moving = true;
     }
+    this.pointer.visible = chosen !== null && this.state!.die === null;
+    if (chosen !== null) this.pointer.position.copy(chosen.wagon.root.position).add(new Vector3(0, chosen.scale * 0.72 + 0.14, 0));
+    if (this.toss(step)) moving = true;
     for (const mark of this.marks.values()) {
       if (mark.grow < 1) {
         mark.grow = Math.min(1, mark.grow + step * 3);
@@ -576,6 +652,23 @@ export class BoardScene {
       puff.sprite.position.x += step * puff.drift;
     }
     return moving;
+  }
+
+  /** Tung xúc xắc trên đầu xe được thúc rồi để nó lơ lửng, mặt số quay về người xem. */
+  private toss(step: number): boolean {
+    const { root } = this.die;
+    const die = this.state!.die;
+    root.visible = die !== null;
+    if (die === null) return false;
+    this.dieAge += step;
+    const t = this.calm || !die.rolling ? 1 : Math.min(1, this.dieAge / DIE_ROLL);
+    const { x, y, z } = this.tokens[die.caravan].wagon.root.position;
+    // Xe sát mép màn hình thì xúc xắc dạt vào trong.
+    root.position.set(x * 0.94, y + 0.98 + Math.sin(t * Math.PI) * 0.75, z);
+    const spin = (1 - t) ** 1.6;
+    root.rotation.set(TILT * 0.7 + spin * 11, 0.3 + spin * 5, spin * 8);
+    root.scale.setScalar(DIE_SIZE * (0.75 + 0.25 * t));
+    return true;
   }
 
   /** Vượt về phía nào ở ô này: khúc cua thì vào phía trong màn hình, đoạn ngang thì về phía người xem. */
@@ -599,6 +692,16 @@ export class BoardScene {
 const glide = (value: number, target: number, ease: number) => (Math.abs(target - value) < 0.002 ? target : value + (target - value) * ease);
 
 const approach = (value: number, target: number, by: number) => (Math.abs(target - value) <= by ? target : value + Math.sign(target - value) * by);
+
+/** Bản sao mờ của chất liệu, cho dấu chưa đặt. */
+function fade(object: Object3D): void {
+  if (!(object instanceof Mesh)) return;
+  const material = (object.material as MeshLambertMaterial).clone();
+  material.transparent = true;
+  material.opacity = 0.62;
+  object.material = material;
+  object.castShadow = false;
+}
 
 function release(object: Object3D): void {
   if (!(object instanceof Mesh || object instanceof Sprite)) return;

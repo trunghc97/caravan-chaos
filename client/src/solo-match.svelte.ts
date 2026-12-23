@@ -66,6 +66,13 @@ export class SoloMatch implements Match {
     void this.runBots();
   }
 
+  /** Gợi ý là nước mà bot Khó sẽ chọn, tính từ đúng những gì người chơi thấy. */
+  suggest(): Action | null {
+    if (this.disposed || this.stage.playing || legalActions(this.state, this.you).length === 0) return null;
+    const random = new Rng(rngFromSeed(`${this.game.seed}:${this.state.version}:hint`)).random;
+    return chooseAction(playerView(this.state), this.you, 'hard', random);
+  }
+
   dispose(): void {
     this.disposed = true;
     this.stage.dispose();

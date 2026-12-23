@@ -2,9 +2,11 @@
   --night: #2a1b11;
   --night-deep: #1a100a;
   --wood: #6a4527;
-  --gold: #efb443;
+  --teal: #2c7470;
+  --gold: #f4b63f;
   --cream: #f8e9c8;
-  --paper: #f3e4c3;
+  --paper: #fbeed3;
+  --lift: 0 2px 0 rgb(120 78 36 / 45%), 0 5px 12px rgb(70 38 12 / 22%);
   --ink: #2d1d11;
   --muted: #6d573f;
   --spice: #a83a24;
@@ -45,21 +47,23 @@ button:disabled { cursor: default; }
   border-radius: 14px;
   font-weight: 700;
   font-size: 17px;
-  background: var(--wood);
-  color: var(--cream);
+  background: #fffaf0;
+  color: var(--ink);
+  box-shadow: 0 3px 0 #cfae78;
+  transition: transform 0.08s, box-shadow 0.08s;
 }
-.button.primary { background: var(--gold); color: var(--night-deep); }
-.button.quiet { background: rgb(248 233 200 / 12%); }
-.button:disabled { opacity: 0.45; }
-.button:active:not(:disabled) { transform: translateY(1px); }
+.button.primary { background: var(--gold); box-shadow: 0 3px 0 #b87a1c; }
+.button.quiet { background: #ecd6ab; box-shadow: none; }
+.button:disabled { background: #e2cfa8; color: #7b6548; box-shadow: none; }
+.button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 
 .field {
   width: 100%;
   min-height: 48px;
   padding: 8px 14px;
-  border: 2px solid rgb(248 233 200 / 30%);
-  border-radius: 12px;
-  background: var(--night-deep);
+  border: 2px solid #d3b57f;
+  border-radius: 14px;
+  background: #fffaf0;
   /* Dưới 16px thì iOS tự phóng to trang khi gõ. */
   font-size: 17px;
 }
@@ -70,14 +74,14 @@ button:disabled { cursor: default; }
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 20px;
   font-weight: 700;
 }
 
-.segmented { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--night-deep); }
-.segmented button { flex: 1; min-height: 40px; padding: 4px 10px; border-radius: 10px; font-weight: 700; }
-.segmented button[aria-pressed='true'] { background: var(--gold); color: var(--night-deep); }
+.segmented { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #e6cfa2; color: var(--ink); }
+.segmented button { flex: 1; min-height: 44px; padding: 4px 10px; border-radius: 10px; font-weight: 700; }
+.segmented button[aria-pressed='true'] { background: var(--teal); color: #fffaf0; box-shadow: 0 2px 0 #1f5653; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

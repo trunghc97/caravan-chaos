@@ -31,7 +31,7 @@ export function sandTexture(): CanvasTexture {
   const size = 1024;
   const texture = paint(size, size, (g) => {
     const random = sequence(11);
-    g.fillStyle = '#d2a669';
+    g.fillStyle = '#dba765';
     g.fillRect(0, 0, size, size);
     // Vẽ lặp qua mép để ghép được liền.
     const tiled = (x: number, y: number, reach: number, draw: (x: number, y: number) => void) => {
@@ -125,7 +125,7 @@ export function tileTexture(label: string, kind: 'plain' | 'start' | 'finish', s
     const random = sequence(seed + 100);
     g.fillStyle = kind === 'finish' ? '#6d2a1c' : '#8a6a44';
     g.fillRect(0, 0, size, size);
-    const tones = kind === 'finish' ? ['#a8442e', '#b14d35', '#9c3d29'] : kind === 'start' ? ['#cfa56a', '#c69a5f', '#d6ae76'] : ['#dcc59b', '#d3ba8d', '#e3cfa8', '#cdb286'];
+    const tones = kind === 'finish' ? ['#bb4d33', '#c5583b', '#ad442d'] : kind === 'start' ? ['#d9a45c', '#cf9650', '#e0b06c'] : ['#efe0bf', '#e7d5b0', '#f4e8cc', '#e2cda5'];
     const rows = 3;
     for (let row = 0; row < rows; row++) {
       const cuts = [0, 0.3 + random() * 0.14, 0.62 + random() * 0.12, 1];
@@ -228,6 +228,46 @@ export function clothTexture(caravan: CaravanId): CanvasTexture {
       g.restore();
     }
     grain(g, size, size, 20, 9);
+  });
+}
+
+/** Một mặt xúc xắc: gỗ sáng, chấm sơn nâu. */
+export function dieTexture(value: number): CanvasTexture {
+  const size = 128;
+  return paint(size, size, (g) => {
+    g.fillStyle = '#c99b5c';
+    g.fillRect(0, 0, size, size);
+    g.fillStyle = '#fbf0d6';
+    g.beginPath();
+    g.roundRect(5, 5, size - 10, size - 10, 22);
+    g.fill();
+    g.fillStyle = value === 1 ? '#b8402a' : '#3a2313';
+    const pips = ({ 1: [[64, 64]], 2: [[38, 38], [90, 90]], 3: [[32, 32], [64, 64], [96, 96]] } as Record<number, readonly (readonly [number, number])[]>)[value]!;
+    for (const [x, y] of pips) {
+      g.beginPath();
+      g.arc(x, y, value === 1 ? 20 : 15, 0, 7);
+      g.fill();
+    }
+    grain(g, size, size, 12, value);
+  });
+}
+
+/** Mũi tên chỉ xuống xe đang chọn. */
+export function pointerTexture(): CanvasTexture {
+  return paint(96, 96, (g) => {
+    g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(18, 26);
+    g.lineTo(78, 26);
+    g.lineTo(48, 74);
+    g.closePath();
+    g.strokeStyle = '#3a2313';
+    g.lineWidth = 20;
+    g.stroke();
+    g.strokeStyle = g.fillStyle = '#f7b93c';
+    g.lineWidth = 8;
+    g.stroke();
+    g.fill();
   });
 }
 
