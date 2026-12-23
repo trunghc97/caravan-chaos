@@ -50,8 +50,8 @@ Bot thấy đúng những gì người chơi thấy; không bot nào biết trư
 
 ## Hình ảnh và giọng văn
 
-Một sa bàn chợ sa mạc nhìn nghiêng dưới nắng xiên: cát, đá lát, nhà gạch bùn, xe gỗ mui vải; HUD gỗ và giấy da. Bàn đấu chiếm
-trọn màn hình, thông tin phụ nằm trong Sổ cái. Mỗi đoàn khác nhau cả màu lẫn biểu tượng để người mù
+Một sa bàn chợ sa mạc nhìn nghiêng dưới nắng xiên: cát, đá lát, nhà gạch bùn, xe gỗ; HUD giấy da sáng. Bàn đấu chiếm
+trọn màn hình, thông tin phụ nằm trong Sổ cái. Mỗi đoàn khác nhau cả dáng xe, màu lẫn biểu tượng để người mù
 màu vẫn phân biệt được. Câu chữ ngắn, gọi đúng tên việc sẽ xảy ra, tiếng Việt là bản gốc.
 
 ## Phạm vi bản 1.0

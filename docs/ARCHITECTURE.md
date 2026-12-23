@@ -23,7 +23,7 @@ Svelte 5. Ván một mình và phòng online cùng một giao diện `match.ts`;
 - `solo-match.svelte.ts`: engine + bot chạy trên máy, lưu state vào bộ nhớ của trình duyệt sau mỗi nước.
 - `online/`: `api.ts` (tạo, vào phòng), `connection.ts` (WebSocket, tự nối lại), `online-room.svelte.ts` (trạng thái phòng).
 - `stage.svelte.ts`: diễn lần lượt các `events` rồi mới hiện state mới; giữ các thông báo đang hiện.
-- `board3d/` và `Diorama.svelte`: sa bàn three.js, tải sau; `Game.svelte` là HUD nổi bên trên (ADR 0002).
+- `board3d/` và `Diorama.svelte`: sa bàn three.js, tải sau; `Game.svelte` là HUD nổi bên trên (ADR 0002, 0003; bố cục và thao tác: `UX.md`).
 - Bản web do chính Worker phát nên gọi `/api` cùng origin. App iOS/Android mang theo toàn bộ giao diện và gọi server ở
   `VITE_SERVER_URL` (`client/.env.native`).
 
