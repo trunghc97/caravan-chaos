@@ -5,7 +5,7 @@ export interface LogEntry {
   readonly event: GameEvent;
 }
 
-/** Thông báo hiện trên bàn đấu rồi tự tắt. */
+/** Việc lớn (ngày mới, trả hợp đồng) hiện trên bàn đấu rồi tự tắt; việc nhỏ được kể ở thanh dưới, không che đường đua. */
 export type Toast = LogEntry;
 
 export interface Dice {
@@ -17,12 +17,7 @@ export interface Dice {
 const LOG_SIZE = 80;
 /** Thời gian xe đi một ô; khớp với `TRAVEL` của sa bàn. */
 const STEP_MS = 300;
-/** Số thông báo cùng hiện. */
-const TOASTS = 2;
-const TOAST_MS = 3_000;
-const MAJOR_TOAST_MS = 4_200;
-
-export const isMajor = (event: GameEvent) => event.type === 'day_started' || event.type === 'leg_settled' || event.type === 'final_settled';
+const TOAST_MS = 4_200;
 
 /**
  * Diễn lại từng sự kiện cho người xem. Luật không nằm ở đây: `push` nhận kết quả đã có (từ engine hoặc server) và chỉ
@@ -33,7 +28,7 @@ export class Stage {
   view: PlayerView = $state.raw()!;
   spaces: Spaces = $state.raw()!;
   dice = $state.raw<Dice | null>(null);
-  toasts = $state.raw<readonly Toast[]>([]);
+  toast = $state.raw<Toast | null>(null);
   log = $state.raw<readonly LogEntry[]>([]);
   playing = $state(false);
 
@@ -41,6 +36,8 @@ export class Stage {
   private nextId = 0;
   private disposed = false;
   private idleWaiters: (() => void)[] = [];
+  private skipping = false;
+  private wake: (() => void) | null = null;
 
   constructor(view: PlayerView, private readonly you: number, private readonly speed = 1) {
     this.view = view;
@@ -57,8 +54,19 @@ export class Stage {
     return this.playing ? new Promise((resolve) => this.idleWaiters.push(resolve)) : Promise.resolve();
   }
 
+  /**
+   * Bỏ qua phần diễn cho tới lượt mình. Dừng lại ở lúc trả hợp đồng: tiền đổi thì người chơi phải được thấy.
+   * Chỉ đổi nhịp hiện, không đổi kết quả.
+   */
+  skip(): void {
+    if (!this.playing) return;
+    this.skipping = true;
+    this.wake?.();
+  }
+
   dispose(): void {
     this.disposed = true;
+    this.wake?.();
   }
 
   private async run(): Promise<void> {
@@ -72,6 +80,7 @@ export class Stage {
       }
       this.view = next.view;
       this.spaces = next.view.spaces;
+      if (next.view.active === this.you || next.view.winners !== null) this.skipping = false;
     }
     this.playing = false;
     for (const resolve of this.idleWaiters.splice(0)) resolve();
@@ -81,18 +90,18 @@ export class Stage {
     const { event } = entry;
     switch (event.type) {
       case 'wind':
-        return this.showWind(entry, event);
+        return this.showWind(event);
       case 'leg_settled':
       case 'final_settled':
-        this.toast(entry);
+        this.skipping = false;
+        this.announce(entry);
         return this.wait(2_800);
       case 'day_started':
-        this.toast(entry);
+        this.announce(entry);
         return this.wait(2_000);
       case 'leg_contract':
       case 'final_contract':
       case 'route_mark':
-        this.toast(entry);
         // Nước của chính mình thì người chơi đã biết, không bắt chờ.
         return event.seat === this.you ? undefined : this.wait(1_200);
       default:
@@ -100,9 +109,8 @@ export class Stage {
     }
   }
 
-  private async showWind(entry: LogEntry, event: Extract<GameEvent, { type: 'wind' }>): Promise<void> {
+  private async showWind(event: Extract<GameEvent, { type: 'wind' }>): Promise<void> {
     this.dice = { caravan: event.caravan, steps: event.steps, rolling: true };
-    this.toast(entry);
     await this.wait(650);
     this.dice = { ...this.dice, rolling: false };
     await this.wait(350);
@@ -119,14 +127,18 @@ export class Stage {
     this.dice = null;
   }
 
-  /** Hiện thông báo vài giây. Việc lớn (hết ngày, ngày mới) chiếm chỗ của các thông báo trước. */
-  private toast(entry: Toast): void {
+  /** Người chơi đã đọc xong: tắt thông báo và diễn tiếp ngay. */
+  dismiss(): void {
+    this.toast = null;
+    this.wake?.();
+  }
+
+  private announce(entry: Toast): void {
     if (this.speed === 0 || this.disposed) return;
-    const major = isMajor(entry.event);
-    this.toasts = major ? [entry] : [...this.toasts.filter((toast) => !isMajor(toast.event)), entry].slice(-TOASTS);
+    this.toast = entry;
     setTimeout(() => {
-      this.toasts = this.toasts.filter((toast) => toast.id !== entry.id);
-    }, (major ? MAJOR_TOAST_MS : TOAST_MS) * this.speed);
+      if (this.toast?.id === entry.id) this.toast = null;
+    }, TOAST_MS * this.speed);
   }
 
   private moveGroup(group: readonly CaravanId[], to: number): void {
@@ -137,6 +149,15 @@ export class Stage {
   }
 
   private wait(ms: number): Promise<void> {
-    return this.speed === 0 || this.disposed ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve, ms * this.speed));
+    if (this.speed === 0 || this.disposed || this.skipping) return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        this.wake = null;
+        resolve();
+      };
+      const timer = setTimeout(done, ms * this.speed);
+      this.wake = done;
+    });
   }
 }

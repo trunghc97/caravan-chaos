@@ -10,4 +10,6 @@ export interface Match {
   /** Mốc `Date.now()` mà lượt này hết giờ; `null` khi không đếm giờ. */
   readonly turnEndsAt: number | null;
   act(action: Action): void;
+  /** Một nước nên thử cho người mới; chỉ ván với bot có, để ván với bạn bè công bằng. */
+  suggest?(): Action | null;
 }

@@ -19,7 +19,7 @@ export const RULEBOOK: Readonly<Record<Locale, readonly RuleSection[]>> = {
       `Thúc xe: chọn một đoàn chưa đi hôm nay, xúc xắc cho nó chạy ${minSteps} đến ${maxSteps} ô.`,
       `Hợp đồng chặng (${leg.cost} dinar): đoán đoàn dẫn đầu khi hết ngày. Nhất được ${leg.payouts[0]}, nhì được ${leg.payouts[1]}. Tối đa ${leg.max} hợp đồng mỗi ngày, mỗi đoàn một.`,
       `Hợp đồng chung cuộc (${final.cost} dinar): đoán thứ hạng cuối cùng. Nhất ${final.payouts[0]}, nhì ${final.payouts[1]}, ba ${final.payouts[2]}. Tối đa ${final.max} hợp đồng cả ván, mỗi đoàn một.`,
-      `Đặt dấu đường: ${marksPerDay} lần mỗi ngày, miễn phí, ở ô từ 1 đến ${finish - 1} chưa có dấu. Chạm vào ô trên bàn để đặt.`,
+      `Đặt dấu đường: ${marksPerDay} lần mỗi ngày, miễn phí, ở ô từ 1 đến ${finish - 1} chưa có dấu. Chạm một ô trên bàn, chọn dấu rồi xác nhận.`,
     ] },
     { title: 'Xếp hàng', lines: [
       'Đoàn tới sau chen lên đầu hàng của ô đó. Số trên xe là thứ hạng hiện tại.',
@@ -54,7 +54,7 @@ export const RULEBOOK: Readonly<Record<Locale, readonly RuleSection[]>> = {
       `Drive: pick a caravan that has not moved today; a die sends it ${minSteps} to ${maxSteps} spaces.`,
       `Leg contract (${leg.cost} dinars): guess who leads when the day ends. First pays ${leg.payouts[0]}, second pays ${leg.payouts[1]}. Up to ${leg.max} a day, one per caravan.`,
       `Final contract (${final.cost} dinar): guess the final ranking. First ${final.payouts[0]}, second ${final.payouts[1]}, third ${final.payouts[2]}. Up to ${final.max} a game, one per caravan.`,
-      `Route mark: once a day (${marksPerDay}), free, on an unmarked space from 1 to ${finish - 1}. Tap a space on the board to place it.`,
+      `Route mark: once a day (${marksPerDay}), free, on an unmarked space from 1 to ${finish - 1}. Tap a space on the board, choose the mark, then confirm.`,
     ] },
     { title: 'Lining up', lines: [
       'A caravan that arrives later cuts to the front of the line on that space. The number on each wagon is its current rank.',

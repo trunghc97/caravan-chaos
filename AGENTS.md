@@ -17,8 +17,9 @@ Cloudflare Workers + Durable Objects (ADR 0001).
 2. `docs/GDD.md` — game này là gì, cho ai, điều gì làm nó vui.
 3. `docs/ARCHITECTURE.md` — các gói, luồng dữ liệu, phòng online.
 4. `docs/BALANCE.md` — cách đo cân bằng và số liệu gần nhất.
-5. `docs/OPEN_QUESTIONS.md` — việc chủ dự án chưa quyết. Đừng tự quyết thay.
-6. `worker/README.md`, `client/README.md` khi chạy server hoặc build app.
+5. `docs/UX.md` — bố cục và thao tác. Đọc khi sửa giao diện.
+6. `docs/OPEN_QUESTIONS.md` — việc chủ dự án chưa quyết. Đừng tự quyết thay.
+7. `worker/README.md`, `client/README.md` khi chạy server hoặc build app.
 
 ## Quy tắc cứng
 

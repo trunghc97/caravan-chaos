@@ -66,7 +66,9 @@
 {:else}
   <main>
     <header>
-      <button class="icon-button" aria-label={t('back')} onclick={onexit}>←</button>
+      <button class="icon-button" aria-label={t('back')} onclick={onexit}>
+        <svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
       <h1>{t('play_online')}</h1>
     </header>
 
@@ -128,9 +130,10 @@
     align-content: start;
     gap: 14px;
     width: 100%;
-    max-width: 480px;
     min-height: 100dvh;
     margin: 0 auto;
+    background: var(--paper);
+    color: var(--ink);
     padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 18px) calc(var(--safe-bottom) + 20px) calc(var(--safe-left) + 18px);
   }
   header { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
@@ -140,13 +143,13 @@
   label { display: grid; gap: 4px; font-weight: 600; }
   .code { text-transform: uppercase; letter-spacing: 0.3em; font-weight: 700; font-size: 22px; }
   .or { margin-top: 10px; opacity: 0.85; }
-  .code-card { display: grid; justify-items: center; gap: 4px; padding: 16px; border-radius: 18px; background: var(--paper); color: var(--ink); text-align: center; }
-  .code-card strong { font-size: 46px; line-height: 1.1; letter-spacing: 0.14em; margin-right: -0.14em; color: var(--wood); }
-  .code-card .button { margin-top: 8px; background: var(--wood); }
+  .code-card { display: grid; justify-items: center; gap: 4px; padding: 16px; border-radius: 18px; background: #fffaf0; box-shadow: var(--lift); text-align: center; }
+  .code-card strong { font-size: 46px; line-height: 1.1; letter-spacing: 0.14em; margin-right: -0.14em; color: var(--teal); }
+  .code-card .button { margin-top: 8px; }
   ul { display: grid; gap: 6px; padding: 0; list-style: none; }
-  li { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 6px 14px; border-radius: 12px; background: rgb(248 233 200 / 14%); font-weight: 700; font-size: 17px; }
+  li { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 6px 14px; border-radius: 12px; background: #fffaf0; font-weight: 700; font-size: 17px; }
   li small { font-weight: 500; opacity: 0.85; }
-  li.open { background: none; border: 2px dashed rgb(248 233 200 / 30%); font-weight: 500; }
+  li.open { background: none; border: 2px dashed #cfae78; font-weight: 500; }
   .wait { padding: 12px 0; text-align: center; }
-  .error { padding: 10px 14px; border-radius: 12px; background: #7c2413; }
+  .error { padding: 10px 14px; border-radius: 12px; background: var(--mirage); color: #fffaf0; font-weight: 600; }
 </style>
